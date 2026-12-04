@@ -1,0 +1,5 @@
+"node_id","roads","town","degree","betweenness","lost","detoured","total_extra_km","max_extra_km","bc_rank","impact_order","comparison"
+"-119.63396550,49.82955540","Hebert Rd / Main St / Paynter Rd","West Kelowna",4,0.403353205370767,0,51,3.11080290000002,0.0724388000000017,1,664,"Highest betweenness"
+"-119.67032930,49.84022480","Gates Rd / Glenrosa Rd","West Kelowna",3,0.0804004456678464,71,173,309.799378957147,3.12595658074418,91,1,"Greatest modelled access loss"
+"-119.66817983,49.80254507","Hwy 97 / Hwy 97 Onramp","Peachland",3,0.260417980545931,0,5,2.69392344315279,0.538784688630559,14,676,"Highest betweenness"
+"-119.76391578,49.75682992","Princeton Ave / Whinton Cres","Peachland",3,0.043824520140378,53,0,0,0,178,4,"Greatest modelled access loss"

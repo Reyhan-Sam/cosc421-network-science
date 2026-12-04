@@ -1,0 +1,17 @@
+# Regenerated intermediate tables, diagnostics and session details
+/work/
+
+# R and editor session files
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj.user
+
+# Operating-system and temporary files
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+*.swp
