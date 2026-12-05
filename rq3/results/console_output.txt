@@ -1,0 +1,76 @@
+Road nodes: 2545 
+Road segments: 2986 
+Average degree: 2.346562 
+Articulation points: 883 
+Graph bridges: 1095 
+$roads_closed
+[1] 0
+
+$connected_components
+[1] 1
+
+$active_stations
+[1] 5
+
+$accessible_destinations
+[1] 1687
+
+$isolated_destinations
+[1] 0
+
+$isolated_percentage
+[1] 0
+
+Road closures causing isolation: 896 
+Maximum destinations isolated by one closure: 71 
+        road_id isolated_destinations
+57178     57178                    71
+465651   465651                    64
+465650   465650                    64
+55754     55754                    64
+52664     52664                    53
+545001   545001                    38
+2158700 2158700                    37
+2158819 2158819                    36
+526084   526084                    34
+332540   332540                    34
+   road_id betweenness
+1  2632560   1008382.1
+2  2632556   1005614.8
+3  2632567   1003562.5
+4   405041    959565.1
+5   405090    898586.5
+6   423101    855974.8
+7   436008    814333.4
+8  2150640    771738.3
+9   471391    769994.3
+10   69136    761254.3
+    roads_closed closure_percentage random_isolation targeted_isolation
+1              0             0.0000          0.00000            0.00000
+11           299            10.0134         32.10630           43.03497
+21           597            19.9933         72.27425           82.92828
+31           896            30.0067         92.71093           95.49496
+41          1194            39.9866         97.26339           95.49496
+51          1493            50.0000         98.93104           97.03616
+61          1792            60.0134         99.55938           99.17012
+71          2090            69.9933         99.77277           99.64434
+81          2389            80.0067         99.91504           99.70362
+91          2687            89.9866         99.96443           99.82217
+101         2986           100.0000        100.00000          100.00000
+  destination_isolation random_closure_percentage targeted_closure_percentage
+1                    10                  4.989953                    6.999330
+2                    25                  9.008707                    9.008707
+3                    50                 15.003349                   11.989283
+Minimum roads required for first isolation: 1
+Minimum closure percentage: 0.0335 %
+Destinations vulnerable to single-road closures: 962 
+Maximum number of single-road failures affecting one destination: 21 
+vulnerable_nodes
+-119.70775265,49.86119136 -119.70471896,49.86008863 -119.70832550,49.85682479 
+                       21                        20                        19 
+-119.71195237,49.85545767 -119.71207575,49.85537573 -119.53924180,49.86053610 
+                       18                        17                        16 
+-119.71676416,49.84713037 -119.53820366,49.86448031 -119.53886060,49.86298787 
+                       16                        15                        15 
+-119.67853309,49.82603900 
+                       15 
