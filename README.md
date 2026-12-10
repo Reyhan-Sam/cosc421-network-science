@@ -1,41 +1,115 @@
-# COSC 421 — shared wildfire road-network data
+# Roads Under Fire
 
-Shared starting data for the Peachland–West Kelowna case study. Snapshot: 4 November 2026. This repository currently contains data and this guide; individual research-question scripts, rankings, maps and reports remain local.
+**Evaluating Road Infrastructure Impacts on Emergency Vehicle Mobility During Wildfire Events in Western Canada**  
+COSC 421 · University of British Columbia Okanagan
+
+This project uses network science to examine emergency access during simulated wildfire-related road closures in **Peachland and West Kelowna, British Columbia**. We compare intersection importance, highway rerouting, progressive road failures and neighbourhood accessibility using a shared road network and R.
+
+The repository contains the code, input data, result tables, maps and question-specific write-ups for all four analyses.
 
 ## Start here
 
-Use the four CSV files together:
+| Analysis | Lead | Guide and findings | Results |
+| --- | --- | --- | --- |
+| **RQ1 — Critical intersections:** Which intersection closures cause the greatest disruption to fire-station access? | Reyhan Reginald | [Guide](RQ1/README.md) · [Write-up](RQ1/report/RQ1_writeup.md) · [Methods](RQ1/docs/methods.md) | [Key intersections](RQ1/report/key_intersections.csv) · [All 928 closure tests](RQ1/report/intersection_tests.csv) · [Map](RQ1/report/rq1_key_locations.png) |
+| **RQ2 — Highway closures:** How do closures redistribute emergency and evacuation routes? | Anita Nambuuza | [Guide and methods](rq2/README_RQ2.md) | [Driving-time summary](rq2/results/rq2_summary.csv) · [Evacuation summary](rq2/results/rq2_evacuation_summary.csv) · [Figures](rq2/figures/) |
+| **RQ3 — Network fragmentation:** How quickly do destinations lose fire-station access as roads close? | Daniel Rukundo | [Guide](rq3/README_RQ3.md) · [Write-up](rq3/report/RQ3_writeup.md) | [Closure thresholds](rq3/results/closure_thresholds.csv) · [Single-road tests](rq3/results/single_closure_results.csv) · [Figures](rq3/figures/) |
+| **RQ4 — Neighbourhood access:** Which neighbourhoods have the longest baseline driving times and largest increases during closures? | Daniel Ogundare | [Guide](RQ4/README.md) · [Analysis report](RQ4/docs/analysis_report.md) | [Baseline times](RQ4/results/baseline_driving_times.csv) · [Closure comparisons](RQ4/results/all_closure_comparisons.csv) · [Figures](RQ4/images/) |
+
+## Main findings
+
+- **RQ1:** The highest-betweenness intersection, Hebert/Main/Paynter, disconnected no other destination points when removed. Gates/Glenrosa disconnected 71, while Princeton/Whinton disconnected 53. High centrality and high closure impact were different measures of importance.
+- **RQ2:** Closing Highway 97 through Peachland disconnected 21 destinations. Mean estimated driving time among reachable destinations increased from 3.31 to 3.46 minutes, showing why averages should be read alongside access loss. Closing Highway 97 through West Kelowna redirected 1,324 modelled evacuation routes toward Westside Road.
+- **RQ3:** Targeted closures reached 50% destination isolation after approximately 12% of roads were removed, compared with 15% for the mean of 30 random closure sequences. Across independent single-road tests, 57% of destinations lost access under at least one closure; this does not mean one closure isolated 57% at once.
+- **RQ4:** Westside Road/Bear Creek Road had the longest baseline estimated driving time, at 9.50 minutes. Among neighbourhood access nodes that remained reachable, Trepanier and Hardy Falls experienced the largest increases, at 3.19 and 2.87 minutes.
+
+These are modelled outcomes under the assumptions below, not observed emergency response times or evidence of real-world neighbourhood isolation.
+
+## Reproduce the analyses
+
+Download or clone the repository, then open a terminal in its root folder—the folder containing `nodes.csv` and `edges.csv`. Keep the folder names and capitalisation as shown.
+
+Install the R packages once:
+
+```r
+install.packages(c("igraph", "jsonlite", "dplyr", "readr", "ggplot2", "ggrepel"))
+```
+
+Run the following commands from the repository root:
+
+```sh
+# RQ1: baseline, strata-road sensitivity test, then report outputs
+Rscript --vanilla RQ1/analyse.R
+Rscript --vanilla RQ1/analyse.R --include-strata
+Rscript --vanilla RQ1/prepare_report.R
+
+# RQ2: highway closures and route redistribution
+Rscript --vanilla rq2/q2_highway_closures.R
+
+# RQ3: individual and progressive road closures
+Rscript --vanilla rq3/q3_road_closures.R
+
+# RQ4: neighbourhood distances, driving times and closures
+Rscript --vanilla -e 'source("RQ4/ProjectQ4.R")'
+```
+
+All required input data is included. RQ1 uses cached source files in `RQ1/raw/`; the other analyses read the shared CSV files at the repository root. RQ2–RQ4 can run independently. RQ1's three commands must run in the order shown.
+
+Rerunning the scripts replaces their generated tables and figures. RQ1 also creates intermediate files in `RQ1/work/`, which is excluded from Git. For review after the submission deadline, run a downloaded copy and leave the submitted repository unchanged.
+
+**RQ4 verification:** On 9 December 2026, the script and four input CSV files were checked against GitHub and rerun in a separate local folder. All seven generated CSV tables exactly matched the saved results. An independent shortest-distance calculation also matched all 24 supplied baseline distances to their recorded four-decimal precision. This verifies computational reproducibility with the supplied inputs, not the accuracy of real-world travel assumptions.
+
+## Shared data and network
+
+The baseline contains **2,545 nodes, 2,986 road segments, five fire stations and 1,687 destination points**. RQ4 uses 24 representative neighbourhood access nodes.
 
 | File | Contents |
 | --- | --- |
-| nodes.csv | 2,545 road nodes: coordinate-string `id`, longitude, latitude, municipality (`town`), and destination flag `is_target`. Nodes include intersections and road-segment breaks. |
-| edges.csv | 2,986 road segments: endpoint IDs `from` and `to`, DRA segment `id`, `street`, road `class`, and length `m` in metres. |
-| stations.csv | Five fire stations, matched addresses, geocoder scores, coordinates, and links to their road segments. |
-| baseline_access.csv | 1,687 local-road destination IDs and shortest distance from the nearest of the five stations, in kilometres (`nearest_station_baseline_km`). This is a derived baseline, not observed emergency-response data. |
+| [nodes.csv](nodes.csv) | Road-node `id`, longitude, latitude, municipality (`town`) and destination flag (`is_target`). Nodes include intersections, road ends and segment breaks. |
+| [edges.csv](edges.csv) | Segment `id`, endpoint IDs (`from`, `to`), street name, road class and length `m` in metres. |
+| [stations.csv](stations.csv) | Fire-station locations, address matches and connections to road segments. |
+| [baseline_access.csv](baseline_access.csv) | Shortest baseline road distance from any station to each of the 1,687 destinations, in kilometres. |
+| [neighbourhoods.csv](neighbourhoods.csv) | The 24 neighbourhood locations, representative road-access nodes and supplied baseline road distances used by RQ4. |
+| [original-source-data.zip](original-source-data.zip) | Downloaded road and municipal-boundary data, road schema and five cached geocoder responses. These source files are also available in [RQ1/raw](RQ1/raw/). |
 
-Read node IDs and segment IDs as character strings and preserve their full precision. Join edges to nodes using `from`/`to` and `id`. Coordinates use EPSG:4326. The road network is undirected (two-way) and uses length weights, not travel-time weights.
+Read node and segment IDs as character strings. Join edges to nodes using `from`/`to` and `id`. Coordinates use EPSG:4326.
 
-For each station, `road_id` identifies its road segment, `from` and `to` are its endpoint nodes, and `fraction` is the position along that segment measured from `from`. Connect a station origin to `from` at `fraction * m` and to `to` at `(1 - fraction) * m`. Origin links should allow departures without creating shortcuts through the station. `offset_m` records the perpendicular station-to-road offset; it is not included in baseline distances. The geocoder `score` is an address-match score, not a road-access rating.
+Roads are treated as two-way. RQ1 weights paths by distance. RQ2 and RQ4 calculate driving times using assumed speeds by road class. RQ2 retains the faster segment where parallel segments join the same node pair, leaving 2,964 edges. RQ3 uses connectivity and a fixed ranking of unweighted edge betweenness for targeted removals. These differences are described in each analysis guide.
 
-## Original inputs and sources
+For stations, `road_id` identifies the host segment and `fraction` gives the position along it from the `from` endpoint. Baseline station-to-endpoint distances are `fraction * m` and `(1 - fraction) * m`. Stations act as origins, not shortcuts between road endpoints. `offset_m` is the station-to-road offset and is excluded from baseline distances; the geocoder `score` measures address matching, not road accessibility.
 
-`original-source-data.zip` contains a `raw/` folder with the downloaded roads and municipal polygons, the road schema, and five cached BC address-geocoder responses. Attribution: Province of British Columbia; City of West Kelowna; District of Peachland. Source data retain their original terms.
+## Sources and preparation
+
+The road and municipal-boundary snapshot was downloaded on **4 November 2026**. The study window is longitude −119.81 to −119.515 and latitude 49.73 to 49.93. It includes connecting corridors outside municipal boundaries; it is not a study of the whole City of Kelowna.
 
 - [BC Digital Road Atlas — Master Partially-Attributed Roads](https://catalogue.data.gov.bc.ca/dataset/digital-road-atlas-dra-master-partially-attributed-roads)
 - [BC municipal boundaries](https://catalogue.data.gov.bc.ca/dataset/municipalities-legally-defined-administrative-areas-of-bc)
 - [BC address geocoder](https://geocoder.api.gov.bc.ca/addresses.json)
 - [West Kelowna fire-hall addresses](https://www.westkelownacity.ca/city-hall/contact-us/)
-- [Updated station 32 address](https://www.westkelownacity.ca/news/posts/new-fire-station-32-community-hall-and-park-improvements-officially-opened/)
+- [Updated Station 32 address](https://www.westkelownacity.ca/news/posts/new-fire-station-32-community-hall-and-park-improvements-officially-opened/)
 - [Peachland community handbook](https://www.peachland.ca/sites/default/files/2026-02/2026%20Peachland%20Community%20Handbook%20for%20web.pdf)
+- [West Kelowna neighbourhood GIS data](https://www.westkelownacity.ca/building-business-development/maps-and-gis/open-data/)
+- [RDCO Peachland neighbourhood boundaries — layer 37](https://www.rdcogis.com/arcgis/rest/services/DataDownload/PCH_DataDownload/MapServer/37)
 
-Downloaded 4 November 2026 via `https://openmaps.gov.bc.ca/geo/pub/ows`, WFS 1.0.0 GetFeature, JSON, EPSG:4326; bbox `-119.81,49.73,-119.515,49.93`. Layers: `pub:WHSE_BASEMAPPING.DRA_DGTL_ROAD_ATLAS_MPAR_SP` (maxFeatures 30000) and `pub:WHSE_LEGAL_ADMIN_BOUNDARIES.ABMS_MUNICIPALITIES_SP`. Road properties requested: DIGITAL_ROAD_ATLAS_LINE_ID, ROAD_NAME_FULL, ROAD_CLASS, FEATURE_TYPE, FEATURE_LENGTH_M, HIGHWAY_ROUTE_NUMBER, GEOMETRY.
+The raw road response contained 5,992 features. Preparation retained Road/Bridge features in the local, collector, arterial, highway, freeway, ramp, lane, yield and service classes, with both endpoints inside the study window. The largest connected component was retained, excluding 152 other vertices. Endpoint coordinates were rounded to eight decimal places to identify connections; crossing lines were not automatically joined. Strata roads were excluded from the baseline and added in the RQ1 sensitivity test.
 
-## Preparation and limits
+For exact download settings and processing steps, see [RQ1 methods](RQ1/docs/methods.md) and [the preparation script](RQ1/analyse.R). Source datasets retain their original terms and attribution.
 
-The raw road response contains 5,992 features. The shared graph retains Road/Bridge features in local, collector, arterial, highway, freeway, ramp, lane, yield and service classes, with both endpoints inside the study window. Strata, resource, driveway and unclassified roads are excluded. Exact matching endpoints form connections; visually crossing lines are not automatically joined. The largest connected component is retained, excluding 152 other vertices. Connecting roads outside the municipal boundaries are retained within the window.
+## Assumptions and limits
 
-Destinations are municipal nodes touching a local-class road. They represent road points, not households, populations or complete neighbourhoods, and are equally weighted. Any of the five stations is assumed able to serve any destination. The boundary can exclude longer detours, and mapped connections need verification before interpreting a neighbourhood as inaccessible.
+- The 1,687 destination points are equally weighted road locations, not households or population counts. Each RQ4 neighbourhood is represented by one access node.
+- One-way and turning restrictions were not verified. Speeds are assumed, and driving-time estimates exclude congestion, dispatch, staffing and turn delays.
+- Closures are simulated. The analyses do not reconstruct wildfire spread or exact historical closure boundaries.
+- Route-use counts describe selected shortest paths, not measured vehicle volumes or road capacity.
+- Excluded road classes and routes beyond the study window may offer alternatives. Disconnection in this graph does not prove that a community would be inaccessible in practice.
 
-**Not included or verified:** one-way restrictions, legal turning movements, speeds, traffic counts, congestion, actual highway-closure records, wildfire perimeters, census populations, dispatch times or staffing. Teammates will need additional inputs or explicit assumptions for those questions. Distance outputs must not be described as travel times.
+## Team
 
-Use this same baseline across questions. Agree on any changes to nodes, roads, station connections or destinations before combining results. The RQ1 preparation and analysis script is currently held locally by Reyhan and can be added later if the group needs to rebuild the data.
+| Member | Student number | Main responsibility |
+| --- | --- | --- |
+| Anita Nambuuza | 32245417 | RQ2: highway closures and rerouting |
+| Daniel Ogundare | 23632896 | RQ4: neighbourhood accessibility |
+| Reyhan Reginald | 12117677 | Shared network preparation and RQ1 |
+| Daniel Rukundo | 57046641 | RQ3: network fragmentation |
+
+All members contributed to the related work, presentation and final report.
